@@ -3,6 +3,6 @@ from aiogram.types import Message
 
 router = Router()
 
-@router.message(lambda message: message.text == "help")
-async def cmd_start(message: Message):
+@router.message(lambda message: message.text == "")
+async def cmd_help(message: Message):
     await message.answer("ЙООООООООУ")
