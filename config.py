@@ -157,3 +157,12 @@ for hero, aliases in HEROES.items():
     HERO_ALIASES[hero] = hero
     for alias in aliases:
         HERO_ALIASES[alias] = hero
+
+# позиции для вывода
+POSITIONS = {
+    1: "Центральная линия",
+    2: "Лёгкая линия",
+    3: "Сложная линия",
+    4: "Поддержка 1",
+    5: "Поддержка 2",
+}
