@@ -1,7 +1,7 @@
 from aiogram import Bot, Dispatcher, types
 import logging
 
-from handlers.start import router as start_router
+from handlers import routers
 from aiogram.filters import CommandStart
 from aiogram.types import Message
 from config import TG_TOKEN
@@ -11,9 +11,9 @@ import asyncio
 bot = Bot(TG_TOKEN)
 dp = Dispatcher()
 
-# роутеры для команд
-dp.include_router(start_router)
-
+# Регистрируем все роутеры из папки handlers
+for router in routers:
+    dp.include_router(router)
 
 
 async def main():
