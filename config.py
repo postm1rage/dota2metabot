@@ -16,8 +16,8 @@ REDIS_DB = int(os.getenv("REDIS_DB", 0))
 REDIS_TTL = int(os.getenv("CACHE_TTL", 3600))  # время хранения кэша в секундах
 
 # стратз
-STRATZ_API_URL = os.getenv("OPENDOTA_API_URL", "https://stratz.com/api") # хз нахуя
+STRATZ_API_URL = os.getenv("OPENDOTA_API_URL") # хз нахуя
 STRATZ_API_KEY = os.getenv("STRATZ_API_KEY")
 
 # Настройки бота
-COMMAND_PREFIX = "."  # префикс
+COMMAND_PREFIX = ""  # префикс
