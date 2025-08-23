@@ -1,5 +1,5 @@
 from aiogram import Router, types
-from config import HERO_ALIASES, POSITIONS, line_emojis
+from config import HERO_ALIASES, POSITIONS, line_emojis, HEROES
 import asyncio
 
 router = Router()
@@ -34,7 +34,7 @@ async def hero_command(message: types.Message):
         await message.answer(f"Герой с именем '{args[1]}' не найден.")
         return
 
-    pretty_name = hero_name.replace("_", " ").title()
+    pretty_name = HEROES[1][0]
 
     # Отправляем "ищу статистику" и сохраняем объект сообщения
     searching_msg = await message.answer(f"🔍 Ищу статистику для героя *{pretty_name}*...", parse_mode="Markdown")

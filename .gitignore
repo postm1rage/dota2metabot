@@ -2,3 +2,5 @@
 __pycache__/
 .venv/
 .vscode/
+test.py
+parse.py
