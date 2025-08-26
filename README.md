@@ -27,8 +27,7 @@ dota2metabot/
 │ ├── help.py
 │ ├── hero.py
 │ ├── meta.py
-│ ├── start.py
-│ └── yo.py
+│ └── start.py
 ├── services/ # работа с внешними сервисами
 │ └── stratz.py # GraphQL-запросы к Stratz API
 ├── tests/ # тесты
@@ -47,7 +46,7 @@ dota2metabot/
    ```bash
    git clone https://github.com/username/dota2metabot.git
    cd dota2metabot
-````
+```
 
 2. Установить зависимости:
 
