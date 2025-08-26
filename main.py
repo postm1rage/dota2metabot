@@ -12,8 +12,9 @@ dp = Dispatcher()
 for router in routers:
     dp.include_router(router)
 
+
 async def periodic_cache_update():
-    await asyncio.sleep(3600) # ждем час, перед тем как обновить
+    await asyncio.sleep(3600)  # ждем час, перед тем как обновить
     while True:
         try:
             await asyncio.to_thread(fetch_and_cache_stats)
@@ -21,6 +22,7 @@ async def periodic_cache_update():
         except Exception as e:
             print(f"Ошибка при обновлении кэша: {e}")
         await asyncio.sleep(3600)  # 1 час
+
 
 async def startup_cache():
     try:

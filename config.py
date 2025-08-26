@@ -21,6 +21,7 @@ STRATZ_API_KEY = os.getenv("STRATZ_API_KEY")
 
 # Настройки бота
 COMMAND_PREFIX = ""  # префикс
+MIN_MATCHES = 500 # минимальное количество матчей на герое (на данной позиции) для отображения в команде /meta
 
 # герои
 HEROES = {
@@ -64,7 +65,7 @@ HEROES = {
     39: ["Queen of Pain", "qop", "akasha", "queenofpain"],
     40: ["Venomancer", "veno", "venomancer"],
     41: ["Faceless Void", "fv", "facelessvoid"],
-    42: ["Skeleton King", "wk", "wraithking", "skeletonking"],
+    42: ["Wraith King", "wk", "wraithking", "skeletonking"],
     43: ["Death Prophet", "dp", "prophet", "deathprophet"],
     44: ["Phantom Assassin", "pa", "phantomassassin"],
     45: ["Pugna", "pugna"],
@@ -153,7 +154,6 @@ HEROES = {
 }
 
 
-
 # алиасы для поиска
 HERO_ALIASES = {}
 for hero_id, aliases in HEROES.items():
@@ -172,9 +172,9 @@ POSITIONS = {
 
 # смайлики для позиций
 line_emojis = {
-        1: "🌞",
-        2: "🧠",
-        3: "💪",
-        4: "🤝",
-        5: "🤲",
-    }
+    1: "🌞",
+    2: "🧠",
+    3: "💪",
+    4: "🤝",
+    5: "🤲",
+}

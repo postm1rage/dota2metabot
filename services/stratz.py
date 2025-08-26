@@ -1,16 +1,17 @@
 import requests
 import redis
 import json
-from config import REDIS_HOST, REDIS_PORT, REDIS_DB, HEROES, STRATZ_API_KEY, REDIS_TTL
-
-r = redis.Redis(
-    host=REDIS_HOST,
-    port=REDIS_PORT,
-    db=REDIS_DB,
-    decode_responses=True  # чтобы строки, а не байты возвращались
+from config import (
+    REDIS_HOST,
+    REDIS_PORT,
+    REDIS_DB,
+    HEROES,
+    STRATZ_API_KEY,
+    REDIS_TTL,
+    MIN_MATCHES,
 )
 
-MIN_MATCHES = 300
+r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, db=REDIS_DB, decode_responses=True)
 
 URL = "https://api.stratz.com/graphql"
 HEADERS = {
@@ -21,21 +22,8 @@ HEADERS = {
 
 
 def fetch_and_cache_stats():
-    """
-    Загружает данные по всем героям и позициям из Stratz,
-    фильтрует и сохраняет в Redis в новом формате:
-    - hero:{hero_id} -> {
-        name,
-        total_matches,
-        total_winrate,
-        rank_by_position,
-        positions: {pos_id: {"matches": x, "winrate": y}}
-      }
-    - meta:{pos_id} -> топ-10 героев по винрейту на позиции
-    """
-    stats = {}  # {hero_id: {pos_id: {"matches": x, "winrate": y}}}
+    stats = {}
 
-    # 1. Собираем все данные с Stratz
     for pos_id in [1, 2, 3, 4, 5]:
         hero_ids = list(HEROES.keys())
         query = f"""
@@ -63,63 +51,63 @@ def fetch_and_cache_stats():
             hero_id = row["heroId"]
             matches = row["matchCount"]
             wins = row["winCount"]
-
-            if matches == 0:
-                continue
-
-            winrate = round((wins / matches) * 100, 1)
-
-            if hero_id not in stats:
-                stats[hero_id] = {}
-            stats[hero_id][pos_id] = {
+            winrate = round((wins / matches) * 100, 1) if matches else 0
+            stats.setdefault(hero_id, {})[pos_id] = {
                 "matches": matches,
                 "winrate": winrate,
             }
 
-    # 2. Формируем кэш для каждого героя
+    # формируем кэш
     for hero_id, pos_data in stats.items():
         total_matches = sum(v["matches"] for v in pos_data.values())
-        if total_matches == 0:
-            continue
-        # общий винрейт с учётом всех матчей
         total_wins = sum(v["matches"] * v["winrate"] / 100 for v in pos_data.values())
-        total_winrate = round((total_wins / total_matches) * 100, 1)
-
-        # позиции по винрейту (учитываем MIN_MATCHES)
-        valid_positions = {p: v for p, v in pos_data.items() if v["matches"] >= MIN_MATCHES}
-        rank_by_position = sorted(
-            valid_positions.items(),
-            key=lambda x: x[1]["winrate"],
-            reverse=True
+        total_winrate = (
+            round((total_wins / total_matches) * 100, 1) if total_matches else 0
         )
-        position_rank = {p: i + 1 for i, (p, _) in enumerate(rank_by_position)}
+        main_position = (
+            max(pos_data.items(), key=lambda x: x[1]["matches"])[0]
+            if pos_data
+            else None
+        )
 
-        # структура для Redis
+        # топ героя в мете (по любой позиции с MIN_MATCHES)
+        rank_by_position = {}
+        for pos_id in [1, 2, 3, 4, 5]:
+            heroes_pos = [
+                (h_id, h_pos_data[pos_id]["winrate"])
+                for h_id, h_pos_data in stats.items()
+                if pos_id in h_pos_data and h_pos_data[pos_id]["matches"] >= MIN_MATCHES
+            ]
+            heroes_pos.sort(key=lambda x: x[1], reverse=True)
+            for rank, (h_id, _) in enumerate(heroes_pos, start=1):
+                if h_id == hero_id:
+                    rank_by_position[pos_id] = rank
+                    break
+
         hero_cache = {
             "name": HEROES[hero_id][0],
             "total_matches": total_matches,
             "total_winrate": total_winrate,
-            "rank_by_position": position_rank,
+            "main_position": main_position,
             "positions": pos_data,
+            "meta_rank": min(rank_by_position.values()) if rank_by_position else None,
         }
 
         r.setex(f"hero:{hero_id}", REDIS_TTL, json.dumps(hero_cache))
 
-    # 3. Формируем топ-10 для каждой позиции
+    # топ-10 по каждой позиции
     for pos_id in [1, 2, 3, 4, 5]:
         heroes_pos = []
-        for hero_id, pos_data in stats.items():
-            if pos_id not in pos_data:
-                continue
-            matches = pos_data[pos_id]["matches"]
-            if matches < MIN_MATCHES:
-                continue
-            heroes_pos.append({
-                "heroId": hero_id,
-                "name": HEROES[hero_id][0],
-                "winrate": pos_data[pos_id]["winrate"],
-                "matches": matches,
-            })
+        for h_id, h_pos_data in stats.items():
+            if pos_id in h_pos_data and h_pos_data[pos_id]["matches"] >= MIN_MATCHES:
+                heroes_pos.append(
+                    {
+                        "heroId": h_id,
+                        "name": HEROES[h_id][0],
+                        "winrate": h_pos_data[pos_id]["winrate"],
+                        "matches": h_pos_data[pos_id]["matches"],
+                    }
+                )
         heroes_pos.sort(key=lambda x: x["winrate"], reverse=True)
         r.setex(f"meta:{pos_id}", REDIS_TTL, json.dumps(heroes_pos[:10]))
 
