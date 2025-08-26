@@ -11,8 +11,8 @@ async def cmd_start(message: Message):
 
 # создаём кнопки
 button_yoo = KeyboardButton(text="йоу")
-button_help = KeyboardButton(text="help")
-button_check = KeyboardButton(text="about")
+button_help = KeyboardButton(text="/help")
+button_check = KeyboardButton(text="/about")
 
 
 # клавиатура, которая будет постоянно показываться\

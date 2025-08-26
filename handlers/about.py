@@ -3,7 +3,7 @@ from aiogram.types import Message
 
 router = Router()
 
-@router.message(lambda message: message.text == "about")
+@router.message(lambda message: message.text == "/about")
 async def cmd_about(message: Message):
     text = (
         "🤖 *Dota 2 Meta Bot*\n\n"

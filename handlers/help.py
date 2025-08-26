@@ -3,7 +3,7 @@ from aiogram.types import Message
 
 router = Router()
 
-@router.message(lambda m: m.text == "help")
+@router.message(lambda m: m.text == "/help")
 async def cmd_help(message: Message):
     text = (
         "🤖 *Команды бота:*\n\n"
