@@ -47,7 +47,6 @@ async def meta_command(message: types.Message):
     text = [f"📊 *Топ-10 героев на позиции {pos_id} ({POSITIONS[pos_id]})*:"]
 
     for idx, hero in enumerate(top_10, start=1):
-        emoji = line_emojis.get(pos_id, "")
-        text.append(f"{idx}. {emoji} *{hero['name']}*: {hero['winrate']}% за {hero['matches']} матчей")
+        text.append(f"{idx}. *{hero['name']}*: {hero['winrate']}% за {hero['matches']} матчей")
 
     await message.answer("\n".join(text), parse_mode="Markdown")

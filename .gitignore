@@ -5,3 +5,4 @@ __pycache__/
 test.py
 parse.py
 tests/
+.pytest_cache
